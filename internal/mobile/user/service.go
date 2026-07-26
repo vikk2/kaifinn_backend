@@ -1,0 +1,56 @@
+package user
+
+import (
+	"kaifinn-api/pkg/responses"
+
+	"github.com/jmoiron/sqlx"
+)
+
+type UserService interface{
+	UpdateProfile(userID int64, req UpdateProfileRequest) (*ProfileResponse, *responses.ErrorResponse)
+	GetProfile(userID int64) (*ProfileResponse, *responses.ErrorResponse)
+	GetPublicProfile(userID int64) (*PublicProfileResponse, *responses.ErrorResponse)
+}
+
+type UserServiceImpl struct{
+	Repo UserRepo
+}
+
+func NewUserServiceImpl(db_pool *sqlx.DB) *UserServiceImpl{
+	return &UserServiceImpl{
+		Repo: NewUserRepoImpl(db_pool),
+	}
+}
+
+func (s *UserServiceImpl) UpdateProfile(userID int64, req UpdateProfileRequest) (*ProfileResponse, *responses.ErrorResponse) {
+	user, resp_err := s.Repo.UpdateProfile(userID, req)
+	if resp_err != nil {
+		return nil, resp_err
+	}
+
+	return &ProfileResponse{
+		User: *user,
+	}, nil
+}
+
+func (s *UserServiceImpl) GetProfile(userID int64) (*ProfileResponse, *responses.ErrorResponse){
+	user, resp_err := s.Repo.GetUserByID(userID)
+	if resp_err != nil {
+		return nil, resp_err
+	}
+
+	return &ProfileResponse{
+		User: *user, // response ទៅជាទម្រង់ជា struct
+	}, nil
+}
+
+func (s *UserServiceImpl) GetPublicProfile(userID int64) (*PublicProfileResponse, *responses.ErrorResponse){
+	user, resp_err := s.Repo.GetPublicUserByID(userID)
+	if resp_err != nil {
+		return nil, resp_err
+	}
+
+	return &PublicProfileResponse{
+		User: *user,
+	}, nil
+}

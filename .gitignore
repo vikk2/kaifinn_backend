@@ -1,0 +1,15 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# air / build output
+tmp/
+main
+*.exe
+
+# user uploads
+uploads/
+
+# os
+.DS_Store
