@@ -29,7 +29,21 @@ func NewPostRepoImpl(db_pool *sqlx.DB) *PostRepoImpl {
 func (p *PostRepoImpl) CreatePost(userID int64, req CreatePostRequest) (*Post, *responses.ErrorResponse) {
 	var post Post
 
-	query := `INSERT INTO tbl_posts (user_id, content, created_by) VALUES ($1, $2, $3) RETURNING id, user_id, content, created_at, updated_at`
+	// join the author back on so a created post has the same shape as a feed row —
+	// without it the client renders an empty username and the default avatar
+	query := `WITH inserted AS (
+			INSERT INTO tbl_posts (user_id, content, created_by)
+			VALUES ($1, $2, $3)
+			RETURNING id, user_id, content, created_at, updated_at
+		)
+		SELECT
+			i.id, i.user_id, i.content, i.created_at, i.updated_at,
+			u.username AS author_username, u.avatar_url AS author_avatar_url,
+			0::bigint AS like_count,
+			0::bigint AS comment_count,
+			false AS is_liked
+		FROM inserted i
+		JOIN tbl_users u ON u.id = i.user_id`
 
 	if err := p.db_pool.Get(&post, query, userID, req.Content, userID); err != nil {
 		return nil, &responses.ErrorResponse{

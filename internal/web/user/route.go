@@ -21,6 +21,8 @@ func NewWebUserRoute(app *fiber.App, db_pool *sqlx.DB) *WebUserRoute{
 
 	users.Get("/me", handler.ShowProfile)
 	users.Put("/me", handler.UpdateProfile)
+	// មុន "/:id" ព្រោះ "suggestions" នឹងត្រូវ match ជា id
+	users.Get("/suggestions", handler.Suggestions)
 	users.Get("/:id", handler.ShowPublicProfile)
 	return &WebUserRoute{
 		Handler: handler,

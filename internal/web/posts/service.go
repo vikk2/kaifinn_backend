@@ -9,6 +9,7 @@ import (
 type PostService interface{
 	CreatePost(userID int64, req CreatePostRequest) (*PostResponse, *responses.ErrorResponse)
 	GetFeed(currentUserId int64) (*PostListResponse, *responses.ErrorResponse)
+	GetPostsByUser(authorID int64, currentUserId int64) (*PostListResponse, *responses.ErrorResponse)
 	GetPostByID(postID int64, currentUserId int64) (*PostResponse, *responses.ErrorResponse)
 	DeletePost(postID int64, userID int64) *responses.ErrorResponse
 }
@@ -42,6 +43,17 @@ func (s *PostServiceImpl) GetFeed(currentUserId int64) (*PostListResponse, *resp
 
 	return &PostListResponse{
 		Posts: post,
+	}, nil
+}
+
+func (s *PostServiceImpl) GetPostsByUser(authorID int64, currentUserId int64) (*PostListResponse, *responses.ErrorResponse){
+	posts, resp_err := s.PostRepo.GetPostsByUser(authorID, currentUserId)
+	if resp_err != nil {
+		return nil, resp_err
+	}
+
+	return &PostListResponse{
+		Posts: posts,
 	}, nil
 }
 

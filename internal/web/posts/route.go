@@ -18,6 +18,7 @@ func NewWebPostRoute(app *fiber.App, db_pool *sqlx.DB) *WebPostRoute{
 
 	posts.Post("/create", handler.CreatePost)
 	posts.Get("/", handler.GetFeed)
+	posts.Get("/user/:id", handler.GetPostsByUser)
 	posts.Get("/:id", handler.GetPostByID)
 	posts.Delete("/delete/:id", handler.DeletePost)
 	

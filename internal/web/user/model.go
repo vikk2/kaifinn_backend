@@ -31,6 +31,10 @@ type PublicProfileResponse struct { // response profile អ្នកផ្សេ
 	User UserPublicProfile `json:"user"`
 }
 
+type UserListResponse struct { // response បញ្ជី user សម្រាប់ suggestions
+	Users []UserPublicProfile `json:"users"`
+}
+
 type UpdateProfileRequest struct{ // request update profile
 	Username *string `json:"username" validate:"omitempty,min=3,max=30"`
 	Bio *string `json:"bio" validate:"omitempty,max=160"`

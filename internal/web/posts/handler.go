@@ -59,6 +59,28 @@ func (h *WebPostHandler) GetFeed(c fiber.Ctx) error{
 	)
 }
 
+func (h *WebPostHandler) GetPostsByUser(c fiber.Ctx) error{
+	userId := c.Locals("user_id").(int64)
+
+	authorId, parse_err := strconv.ParseInt(c.Params("id"), 10, 64)
+	if parse_err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError("invalid_request", constants.Invalid_request, parse_err),
+		)
+	}
+
+	posts, resp_err := h.PostService.GetPostsByUser(authorId, userId)
+	if resp_err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError(resp_err.MessageID, constants.Fetch_post_failed, resp_err.Err),
+		)
+	}
+
+	return c.Status(fiber.StatusOK).JSON(
+		response.NewResponse("fetch_post_success", constants.Fetch_post_success, posts),
+	)
+}
+
 func (h *WebPostHandler) GetPostByID(c fiber.Ctx) error{
 	userId := c.Locals("user_id").(int64)
 

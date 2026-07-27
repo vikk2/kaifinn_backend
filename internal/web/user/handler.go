@@ -20,6 +20,32 @@ func NewWebUserHandler(db_pool *sqlx.DB) *WebUserHandler{
 	}
 }
 
+func (h *WebUserHandler) Suggestions(c fiber.Ctx) error {
+	userId := c.Locals("user_id").(int64)
+
+	// default 10, override with ?limit= (clamped so a huge value can't dump the table)
+	limit := 10
+	if raw := c.Query("limit"); raw != "" {
+		if parsed, err := strconv.Atoi(raw); err == nil && parsed > 0 {
+			limit = parsed
+		}
+	}
+	if limit > 50 {
+		limit = 50
+	}
+
+	users, resp_err := h.UserService.GetSuggestions(userId, limit)
+	if resp_err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError(resp_err.MessageID, constants.ShowProfile_failed, resp_err.Err),
+		)
+	}
+
+	return c.Status(fiber.StatusOK).JSON(
+		response.NewResponse("fetch_suggestions_success", constants.ShowProfile_success, users),
+	)
+}
+
 func (h *WebUserHandler) ShowProfile(c fiber.Ctx) error {
 	userId := c.Locals("user_id").(int64) // យក user id សម្រាប់ authorize 
 

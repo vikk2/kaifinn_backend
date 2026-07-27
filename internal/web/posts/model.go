@@ -22,8 +22,9 @@ type Post struct {
 }
 
 type CreatePostRequest struct{
-	Content string `json:"content" validate:"required,max=500"`
-	ImageURLs []string `json:"image_urls" validate:"omitempty,max=10,dive,url"` // max 10 ហើយ dive check detail item នីមួួយៗទៅលើ url
+	// content or images — at least one is required, but not both
+	Content string `json:"content" validate:"required_without=ImageURLs,max=500"`
+	ImageURLs []string `json:"image_urls" validate:"required_without=Content,max=10,dive,url"` // max 10 ហើយ dive check detail item នីមួួយៗទៅលើ url
 }
 
 type PostResponse struct{

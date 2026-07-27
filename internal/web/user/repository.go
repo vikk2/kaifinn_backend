@@ -16,6 +16,7 @@ type UserRepo interface{
 	GetUserByID(userID int64) (*UserProfile, *responses.ErrorResponse)
 	UpdateProfile(userID int64, req UpdateProfileRequest) (*UserProfile, *responses.ErrorResponse)
 	GetPublicUserByID(userID int64) (*UserPublicProfile, *responses.ErrorResponse)
+	GetSuggestions(currentUserId int64, limit int) ([]UserPublicProfile, *responses.ErrorResponse)
 }
 
 type UserRepoImpl struct{
@@ -62,6 +63,26 @@ func (r *UserRepoImpl) UpdateProfile(userID int64, req UpdateProfileRequest) (*U
 	}
 
 	return &userpf, nil
+}
+
+// សម្រាប់ suggest user ទៅ user ផ្សេងៗទៀត
+func (r *UserRepoImpl) GetSuggestions(currentUserId int64, limit int) ([]UserPublicProfile, *responses.ErrorResponse){
+	users := []UserPublicProfile{}
+
+	query := `SELECT id, username, bio, avatar_url, created_at
+		FROM tbl_users
+		WHERE id != $1 AND deleted_at IS NULL
+		ORDER BY created_at DESC
+		LIMIT $2`
+
+	if err := r.db_pool.Select(&users, query, currentUserId, limit); err != nil {
+		return nil, &responses.ErrorResponse{
+			MessageID: "fetch_suggestions_failed",
+			Err: err,
+		}
+	}
+
+	return users, nil
 }
 
 func (r *UserRepoImpl) GetPublicUserByID(userID int64) (*UserPublicProfile, *responses.ErrorResponse){

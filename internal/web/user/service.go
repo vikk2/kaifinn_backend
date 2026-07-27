@@ -10,6 +10,7 @@ type UserService interface{
 	UpdateProfile(userID int64, req UpdateProfileRequest) (*ProfileResponse, *responses.ErrorResponse)
 	GetProfile(userID int64) (*ProfileResponse, *responses.ErrorResponse)
 	GetPublicProfile(userID int64) (*PublicProfileResponse, *responses.ErrorResponse)
+	GetSuggestions(currentUserId int64, limit int) (*UserListResponse, *responses.ErrorResponse)
 }
 
 type UserServiceImpl struct{
@@ -41,6 +42,17 @@ func (s *UserServiceImpl) GetProfile(userID int64) (*ProfileResponse, *responses
 
 	return &ProfileResponse{
 		User: *user, // response ទៅជាទម្រង់ជា struct
+	}, nil
+}
+
+func (s *UserServiceImpl) GetSuggestions(currentUserId int64, limit int) (*UserListResponse, *responses.ErrorResponse){
+	users, resp_err := s.Repo.GetSuggestions(currentUserId, limit)
+	if resp_err != nil {
+		return nil, resp_err
+	}
+
+	return &UserListResponse{
+		Users: users,
 	}, nil
 }
 
