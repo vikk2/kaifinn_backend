@@ -12,6 +12,8 @@ type Comment struct{
 	UserID int64 `json:"user_id" db:"user_id"`
 	PostID int64 `json:"post_id" db:"post_id"`
 	Content string `json:"content" db:"content"`
+	ParentID *int64 `json:"parent_id" db:"parent_id"` // nil សម្រាប់ comment ដើម
+	ReplyCount int `json:"reply_count" db:"reply_count"` // មានតម្លៃតែពេលទាញ comment ដើម
 	CreatedAt time.Time `json:"created_at" db:"created_at"`
 	UpdatedAt *time.Time `json:"updated_at" db:"updated_at"`
 	AuthorUsername string `json:"author_username" db:"author_username"`
@@ -20,6 +22,7 @@ type Comment struct{
 
 type CreateCommentRequest struct{
 	Content string `json:"content" validate:"required,max=500"`
+	ParentID *int64 `json:"parent_id"`
 }
 
 type CommentResponse struct{

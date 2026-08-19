@@ -1,13 +1,15 @@
 package comments
 
 import (
+	// community package
+	"strconv"
+	"github.com/gofiber/fiber/v3"
+	"github.com/jmoiron/sqlx"
+
+	// internal
 	"kaifinn-api/pkg/constants"
 	"kaifinn-api/pkg/http/response"
 	"kaifinn-api/pkg/utils"
-	"strconv"
-
-	"github.com/gofiber/fiber/v3"
-	"github.com/jmoiron/sqlx"
 )
 
 type WebCommentHandler struct{
@@ -67,6 +69,57 @@ func (h *WebCommentHandler) ShowComment(c fiber.Ctx) error{
 
 	return c.Status(fiber.StatusOK).JSON(
 		response.NewResponse("show_comments_success", constants.Show_comment_success, comments),
+	)
+}
+
+func (h *WebCommentHandler) ShowReplies(c fiber.Ctx) error{
+	commentId, parse_err := strconv.ParseInt(c.Params("id"), 10, 64) // យក commentID តាម url parameter
+	if parse_err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError("invalid_request", constants.Invalid_request, parse_err),
+		)
+	}
+
+	replies, resp_err := h.CommentService.ShowReplies(commentId)
+	if resp_err != nil{
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError(resp_err.MessageID, constants.Show_comment_failed, resp_err.Err),
+		)
+	}
+
+	return c.Status(fiber.StatusOK).JSON(
+		response.NewResponse("show_replies_success", constants.Show_comment_success, replies),
+	)
+}
+
+func (h *WebCommentHandler) UpdateComment(c fiber.Ctx) error {
+	userId := c.Locals("user_id").(int64)
+
+	commentId, parse_err := strconv.ParseInt(c.Params("id"), 10, 64)
+	if parse_err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError("invalid_request", constants.Invalid_request, parse_err),
+		)
+	}
+
+	var req UpdateCommentRequest
+	v := utils.NewValidator()
+
+	if err := req.bind(c, v); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError("invalid_request", constants.Invalid_request, err),
+		)
+	}
+
+	comment, resp_err := h.CommentService.UpdateComment(commentId, userId, req)
+	if resp_err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError(resp_err.MessageID, constants.Update_comment_failed, resp_err.Err),
+		)
+	}
+
+	return c.Status(fiber.StatusOK).JSON(
+		response.NewResponse("update_comment_success", constants.Update_comment_success, comment),
 	)
 }
 

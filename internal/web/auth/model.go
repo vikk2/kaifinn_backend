@@ -1,15 +1,19 @@
 package auth
 
 import (
-	"kaifinn-api/pkg/utils"
+	// community package
+	"github.com/gofiber/fiber/v3"
 	"time"
 
-	"github.com/gofiber/fiber/v3"
+	// internal
+	"kaifinn-api/pkg/utils"
 )
 
 type User struct{
 	ID int64 `db:"id"`
 	Username string `db:"username"`
+	FirstName *string `db:"first_name"`
+	LastName *string `db:"last_name"`
 	Email string `db:"email"`
 	Password string `db:"password"`
 	Bio *string `db:"bio"`
@@ -30,6 +34,8 @@ type AuthLoginRequest struct {
 }
 
 type AuthRegisterRequest struct {
+	FirstName string `json:"first_name" validate:"required,max=70"`
+	LastName string `json:"last_name" validate:"required,max=70"`
 	Username string `json:"username" validate:"required"`
 	Email string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required,min=6"`

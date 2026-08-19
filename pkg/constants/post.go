@@ -9,4 +9,7 @@ const (
 
 	Delete_post_failed = 6005;
 	Delete_post_success = 6004;
+
+	Update_post_failed = 6007;
+	Update_post_success = 6006;
 )

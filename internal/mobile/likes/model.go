@@ -15,3 +15,10 @@ type LikeToggleResponse struct {
 	Liked     bool  `json:"liked"`
 	LikeCount int64 `json:"like_count"`
 } 
+
+// Liker គឺជាអ្នកដែល like post — សម្រាប់បង្ហាញ avatar នៅលើ post detail
+type Liker struct {
+	ID        int64   `db:"id" json:"id"`
+	Username  string  `db:"username" json:"username"`
+	AvatarURL *string `db:"avatar_url" json:"avatar_url"`
+}

@@ -11,6 +11,8 @@ import (
 
 type UserProfile struct{ // សម្រាប់ profile ផ្ទាល់ខ្លួន
 	ID int64 `db:"id" json:"id"`
+	FirstName *string `db:"first_name" json:"first_name"`
+	LastName *string `db:"last_name" json:"last_name"`
 	Username string `db:"username" json:"username"`
 	Email string `db:"email" json:"email"`
 	Bio *string `db:"bio" json:"bio"`
@@ -21,6 +23,8 @@ type UserProfile struct{ // សម្រាប់ profile ផ្ទាល់ខ�
 
 type UserPublicProfile struct { // profile អ្នកផ្សេង
 	ID        int64      `db:"id" json:"id"`
+	FirstName *string    `db:"first_name" json:"first_name"`
+	LastName  *string    `db:"last_name" json:"last_name"`
 	Username  string     `db:"username" json:"username"`
 	Bio       *string    `db:"bio" json:"bio"`
 	AvatarURL *string    `db:"avatar_url" json:"avatar_url"`
@@ -32,9 +36,16 @@ type PublicProfileResponse struct { // response profile អ្នកផ្សេ
 }
 
 type UpdateProfileRequest struct{ // request update profile
+	FirstName *string `json:"first_name" validate:"omitempty,max=70"`
+	LastName *string `json:"last_name" validate:"omitempty,max=70"`
 	Username *string `json:"username" validate:"omitempty,min=3,max=30"`
 	Bio *string `json:"bio" validate:"omitempty,max=160"`
 	AvatarURL *string `json:"avatar_url" validate:"omitempty,url"`
+}
+
+// a list of people — suggestions, and the @mention picker's matches
+type UserListResponse struct {
+	Users []UserPublicProfile `json:"users"`
 }
 
 type ProfileResponse struct{ //response profile 

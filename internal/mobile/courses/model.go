@@ -15,6 +15,8 @@ type Course struct {
 	InstructorName *string   `db:"instructor_name" json:"instructor_name"`
 	InstructorBio *string   `db:"instructor_bio" json:"instructor_bio"`
 	CreatedAt time.Time `db:"created_at" json:"created_at"`
+	IsSaved bool      `db:"is_saved" json:"is_saved"`
+	IsEnrolled bool   `db:"is_enrolled" json:"is_enrolled"`
 }
 
 // show on feed
@@ -26,6 +28,18 @@ type CourseSummary struct{
 	Price float64 `db:"price" json:"price"`
 	EnrollmentCount int `db:"enrollment_count" json:"enrollment_count"`
 	InstructorName *string   `db:"instructor_name" json:"instructor_name"`
+	IsSaved bool `db:"is_saved" json:"is_saved"`
+}
+
+// រក្សាទុក course សម្រាប់ពេលក្រោយ — មិនទាន់ចុះឈ្មោះទេ
+type CourseSaveResponse struct{
+	Saved bool `json:"saved"`
+}
+
+// ចុះឈ្មោះ — enrollment_count ផ្លាស់ប្តូរជាមួយវា ដូច្នេះឆ្លើយវិញទាំងពីរ
+type CourseEnrollResponse struct{
+	Enrolled bool `json:"enrolled"`
+	EnrollmentCount int `json:"enrollment_count"`
 }
 
 type CourseResponse struct{

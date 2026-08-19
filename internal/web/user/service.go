@@ -10,6 +10,8 @@ type UserService interface{
 	UpdateProfile(userID int64, req UpdateProfileRequest) (*ProfileResponse, *responses.ErrorResponse)
 	GetProfile(userID int64) (*ProfileResponse, *responses.ErrorResponse)
 	GetPublicProfile(userID int64) (*PublicProfileResponse, *responses.ErrorResponse)
+	GetPublicProfileByUsername(username string) (*PublicProfileResponse, *responses.ErrorResponse)
+	SearchUsers(query string, limit int) (*UserListResponse, *responses.ErrorResponse)
 	GetSuggestions(currentUserId int64, limit int) (*UserListResponse, *responses.ErrorResponse)
 }
 
@@ -65,4 +67,22 @@ func (s *UserServiceImpl) GetPublicProfile(userID int64) (*PublicProfileResponse
 	return &PublicProfileResponse{
 		User: *user,
 	}, nil
+}
+
+func (s *UserServiceImpl) GetPublicProfileByUsername(username string) (*PublicProfileResponse, *responses.ErrorResponse) {
+	user, resp_err := s.Repo.GetPublicUserByUsername(username)
+	if resp_err != nil {
+		return nil, resp_err
+	}
+
+	return &PublicProfileResponse{User: *user}, nil
+}
+
+func (s *UserServiceImpl) SearchUsers(query string, limit int) (*UserListResponse, *responses.ErrorResponse) {
+	users, resp_err := s.Repo.SearchUsers(query, limit)
+	if resp_err != nil {
+		return nil, resp_err
+	}
+
+	return &UserListResponse{Users: users}, nil
 }

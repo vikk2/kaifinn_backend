@@ -1,6 +1,7 @@
 package user
 
 import (
+	"strings"
 	"kaifinn-api/pkg/constants"
 	"kaifinn-api/pkg/http/response"
 	"kaifinn-api/pkg/utils"
@@ -102,5 +103,56 @@ func (h *WebUserHandler) ShowPublicProfile(c fiber.Ctx) error {
 
 	return c.Status(fiber.StatusOK).JSON(
 		response.NewResponse("show_profile_success", constants.ShowProfile_success, user_pf),
+	)
+}
+
+func (h *WebUserHandler) ShowProfileByUsername(c fiber.Ctx) error {
+	username := c.Params("username")
+	if username == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError("invalid_request", constants.Invalid_request, nil),
+		)
+	}
+
+	user_pf, resp_err := h.UserService.GetPublicProfileByUsername(username)
+	if resp_err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError(resp_err.MessageID, constants.ShowProfile_failed, resp_err.Err),
+		)
+	}
+
+	return c.Status(fiber.StatusOK).JSON(
+		response.NewResponse("show_profile_success", constants.ShowProfile_success, user_pf),
+	)
+}
+
+// GET /users/search?q=...&limit=
+//
+// An empty q returns nothing rather than everyone: a picker that lists the
+// whole userbase before a letter is typed is not a picker.
+func (h *WebUserHandler) Search(c fiber.Ctx) error {
+	query := strings.TrimSpace(c.Query("q"))
+	if query == "" {
+		return c.Status(fiber.StatusOK).JSON(
+			response.NewResponse("show_profile_success", constants.ShowProfile_success, UserListResponse{Users: []UserPublicProfile{}}),
+		)
+	}
+
+	limit := 8
+	if raw := c.Query("limit"); raw != "" {
+		if parsed, err := strconv.Atoi(raw); err == nil && parsed > 0 && parsed <= 25 {
+			limit = parsed
+		}
+	}
+
+	users, resp_err := h.UserService.SearchUsers(query, limit)
+	if resp_err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError(resp_err.MessageID, constants.ShowProfile_failed, resp_err.Err),
+		)
+	}
+
+	return c.Status(fiber.StatusOK).JSON(
+		response.NewResponse("show_profile_success", constants.ShowProfile_success, users),
 	)
 }

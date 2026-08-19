@@ -8,4 +8,7 @@ const (
 
 	Register_failed = 3005
 	Register_success = 3002
+
+	Logout_success = 3006
+	Logout_failed  = 3007
 )

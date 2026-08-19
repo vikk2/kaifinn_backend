@@ -9,6 +9,8 @@ import (
 
 type User struct{
 	ID int64 `db:"id"`
+	FirstName *string `db:"first_name"`
+	LastName *string `db:"last_name"`
 	Username string `db:"username"`
 	Email string `db:"email"`
 	Password string `db:"password"`
@@ -30,6 +32,9 @@ type AuthLoginRequest struct {
 }
 
 type AuthRegisterRequest struct {
+	// ឈ្មោះពិត — អ្វីដែលមនុស្សផ្សេងឃើញ, ចំណែក username គឺជាអាសយដ្ឋាន
+	FirstName string `json:"first_name" validate:"required,max=70"`
+	LastName string `json:"last_name" validate:"required,max=70"`
 	Username string `json:"username" validate:"required"`
 	Email string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required,min=6"`

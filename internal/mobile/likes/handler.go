@@ -40,3 +40,23 @@ func (h *MobileLikeHandler) ToggleLike(c fiber.Ctx) error {
 		response.NewResponse("liked_success", constants.Like_success, like),
 	)
 }
+
+func (h *MobileLikeHandler) ShowLikers(c fiber.Ctx) error {
+	postId, parse_err := strconv.ParseInt(c.Params("id"), 10, 64)
+	if parse_err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError("invalid_request", constants.Invalid_request, parse_err),
+		)
+	}
+
+	likers, resp_err := h.LikeService.GetLikers(postId)
+	if resp_err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError(resp_err.MessageID, constants.Like_failed, resp_err.Err),
+		)
+	}
+
+	return c.Status(fiber.StatusOK).JSON(
+		response.NewResponse("show_likers_success", constants.Like_success, fiber.Map{"likers": likers}),
+	)
+}

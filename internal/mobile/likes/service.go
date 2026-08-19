@@ -8,6 +8,7 @@ import (
 
 type LikeService interface{
 	ToggleLike(userID, postID int64) (*LikeToggleResponse, *responses.ErrorResponse)
+	GetLikers(postID int64) ([]Liker, *responses.ErrorResponse)
 }
 
 type LikeServiceImpl struct{
@@ -47,4 +48,11 @@ func (s *LikeServiceImpl) ToggleLike(userID, postID int64) (*LikeToggleResponse,
 		Liked: !result_bool,
 		LikeCount: count,
 	}, nil
+}
+
+// បង្ហាញតែ avatar ពីរបីនៅលើ post detail, ដូច្នេះមិនចាំបាច់ទាញអ្នក like ទាំងអស់
+const likersLimit = 10
+
+func (s *LikeServiceImpl) GetLikers(postID int64) ([]Liker, *responses.ErrorResponse){
+	return s.LikeRepo.ListLikers(postID, likersLimit)
 }

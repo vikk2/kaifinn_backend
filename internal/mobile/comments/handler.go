@@ -90,3 +90,23 @@ func (h *MobileCommentHandler) DeleteComment(c fiber.Ctx) error {
 		response.NewResponse("Delete_comment_success", constants.Delete_comment_success, nil),
 	)
 }
+
+func (h *MobileCommentHandler) ShowReplies(c fiber.Ctx) error{
+	commentId, parse_err := strconv.ParseInt(c.Params("id"), 10, 64)
+	if parse_err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError("invalid_request", constants.Invalid_request, parse_err),
+		)
+	}
+
+	replies, resp_err := h.CommentService.ShowReplies(commentId)
+	if resp_err != nil{
+		return c.Status(fiber.StatusBadRequest).JSON(
+			response.NewResponseError(resp_err.MessageID, constants.Show_comment_failed, resp_err.Err),
+		)
+	}
+
+	return c.Status(fiber.StatusOK).JSON(
+		response.NewResponse("show_replies_success", constants.Show_comment_success, replies),
+	)
+}
